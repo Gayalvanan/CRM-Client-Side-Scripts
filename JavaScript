@@ -1,0 +1,63 @@
+/**
+ * @namespace acme_form_scripts
+ * @description Centralized namespace for all client-side logic across ACME entities.
+ */
+var acme_form_scripts = acme_form_scripts || {};
+
+acme_form_scripts.Account = (function () {
+    
+    // Private function to handle the Credit Hold visibility rule
+    function toggleCreditHoldFields(formContext) {
+        var creditHold = formContext.getAttribute("creditonhold").getValue();
+        var limitControl = formContext.getControl("creditlimit");
+        
+        // Only show the limit field if the account is actually on credit hold.
+        limitControl.setVisible(creditHold === true);
+        
+        if (creditHold === true) {
+            formContext.ui.setFormNotification("Warning: Account is under credit review!", "WARNING", "credit_hold_id");
+        } else {
+            formContext.ui.clearFormNotification("credit_hold_id");
+        }
+    }
+
+    // Public method to be registered on the Form OnLoad event
+    var onLoad = function (executionContext) {
+        var formContext = executionContext.getFormContext();
+
+        // Run all initialization logic
+        toggleCreditHoldFields(formContext);
+
+        // Register event handlers for dynamic interaction
+        formContext.getAttribute("creditonhold").addOnChange(toggleCreditHoldFields);
+
+        console.info("Account Form Initialized. Handlers are active.");
+    };
+
+    // Public method to be registered on the Form OnSave event
+    var onSave = function (executionContext) {
+        var formContext = executionContext.getFormContext();
+        
+        var name = formContext.getAttribute("name").getValue();
+        var phone = formContext.getAttribute("telephone1").getValue();
+
+        // Real-time Validation: Ensure critical data exists if we're saving
+        if (!name || name.length < 5) {
+            formContext.getControl("name").setNotification("Account Name must be descriptive (at least 5 characters).");
+            executionContext.getEventArgs().preventDefault(); // Stop the save
+            return;
+        }
+
+        if (!phone) {
+            formContext.ui.setFormNotification("Primary Phone is missing. Please confirm data quality before saving.", "ERROR", "phone_check_id");
+            // NOTE: We don't prevent save here, just warn the user.
+        }
+    };
+    
+    // Expose only the required public methods
+    return {
+        onLoad: onLoad,
+        onSave: onSave
+    };
+
+})();

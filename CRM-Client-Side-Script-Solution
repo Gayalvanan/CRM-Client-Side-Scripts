@@ -1,0 +1,30 @@
+# ACME CRM Client-Side Customizations
+
+This repository hosts all proprietary JavaScript Web Resources used to enhance user experience and enforce business logic on CRM forms.
+
+## Goal
+
+To provide dynamic, performant client-side validation and UI adjustments, leveraging the modern XRM `formContext` object model (v9+). All scripts aim for minimal load time and high maintainability.
+
+## Key Implementation Details
+
+Below summarizes the scripts currently available in the `WebResources/js/` folder:
+
+| File | Entity | Events Used | Core Logic Implemented |
+| :--- | :--- | :--- | :--- |
+| `acme_core_account_logic.js` | Account | OnLoad, OnSave, OnChange | **Dynamic Visibility:** Hides/shows credit fields. **Data Validation:** Enforces descriptive account names on save. |
+| `acme_contact_logic.js` | Contact | OnLoad, TabStateChange | Manages default address section expansion and preferred contact method logic. |
+
+##  How to Deploy & Debug
+
+### Deployment
+
+1.  Scripts are uploaded as JScript Web Resources in the solution.
+2.  The full function name (e.g., `acme_form_scripts.Account.onLoad`) must be registered against the appropriate form event.
+
+### Debugging
+
+I debug these scripts using the browser's **F12 Developer Tools**. Breakpoints are set directly on the script files within the Sources tab.
+
+---
+*Last Updated: October 2025*
